@@ -2,13 +2,13 @@
     materialized='view')}}
 
 with trip_data as (
-    select *, row_number() over (partition by vendorid, lpep_pickup_datetime
-    order by lpep_dropoff_datetime desc nulls last) as rn from {{ source('raw', 'yellow_tripdata') }}
+    select *, row_number() over (partition by vendorid, tpep_pickup_datetime
+    order by tpep_dropoff_datetime desc nulls last) as rn from {{ source('raw', 'yellow_tripdata') }}
     where vendorid is not null
 )
 select
         -- identifiers (standardized naming for consistency across yellow/green)
-        {{dbt_utils.generate_surrogate_key(['vendorid', 'lpep_pickup_datetime']) }} as trip_id,
+        {{dbt_utils.generate_surrogate_key(['vendorid', 'tpep_pickup_datetime']) }} as trip_id,
         cast(vendorid as integer) as vendor_id,
         cast(ratecodeid as integer) as rate_code_id,
         cast(pulocationid as integer) as pickup_location_id,
