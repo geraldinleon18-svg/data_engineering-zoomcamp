@@ -1,9 +1,14 @@
-with source as (
-    select * from {{ source('raw', 'green_tripdata') }}
-),
+{{config(
+    materialized='view')}}
 
-renamed as (
-    select
+with trip_data as (
+    select *, row_number() over (partition by vendorid, lpep_pickup_datetime
+    order by lpep_dropoff_datetime desc nulls last) as rn from {{ source('raw', 'green_tripdata') }}
+    where vendorid is not null
+)
+
+select
+        {{dbt_utils.generate_surrogate_key(['vendorid', 'lpep_pickup_datetime']) }} as trip_id,
         cast(vendorid as integer) as vendor_id,
         {{ safe_cast('ratecodeid', 'integer') }} as rate_code_id,
         cast(pulocationid as integer) as pickup_location_id,
@@ -22,15 +27,13 @@ renamed as (
         cast(ehail_fee as numeric) as ehail_fee,
         cast(improvement_surcharge as numeric) as improvement_surcharge,
         cast(total_amount as numeric) as total_amount,
-        {{ safe_cast('payment_type', 'integer') }} as payment_type
+        {{ safe_cast('payment_type', 'integer') }} as payment_type,
         {{ get_payment_type_description('payment_type') }} as payment_type_description
-    from source
-    where vendorid is not null
-)
+    from trip_data
+    where rn = 1
 
-select * from renamed
 
--- Sample records for dev environment using deterministic date filter
-{% if target.name == 'dev' %}
-where pickup_datetime >= '2019-01-01' and pickup_datetime < '2019-02-01'
+{% if var('is_test_run', default=true) %}
+    limit 100
 {% endif %}
+

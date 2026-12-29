@@ -11,5 +11,4 @@
         when 6 then 'Voided trip'
         Else 'EMPTY'
     end
-   
-} {% endmacro %}
+ {% endmacro %}
