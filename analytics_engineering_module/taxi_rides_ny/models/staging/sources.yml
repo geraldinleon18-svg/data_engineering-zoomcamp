@@ -1,0 +1,8 @@
+sources:
+  - name: raw
+    description: Raw taxi trip data from NYC TLC
+    database: project-b74ee224-4b52-4a30-8ba
+    schema: zoomcamp
+    tables:
+    - name: green_tripdata
+    - name: yellow_tripdata
